@@ -33,6 +33,47 @@
     };
   });
 
+  /* ---------- Popup close buttons: make sure they always close ---------- */
+  function isShown(el) {
+    if (!el || !el.isConnected) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetParent !== null || cs.position === 'fixed' && cs.display !== 'none';
+  }
+  function forceHide(modal) {
+    try { if (window.jQuery && jQuery.fn.modal) jQuery(modal).modal('hide'); } catch (e) {}
+    try { if (window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modal).hide(); } catch (e) {}
+    setTimeout(function () {
+      if (!isShown(modal)) return cleanup();
+      modal.classList.remove('show', 'in', 'active', 'open');
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+      modal.removeAttribute('aria-modal');
+      cleanup();
+    }, 350);
+  }
+  function cleanup() {
+    if (document.querySelector('.modal.show, .modal.in')) return;
+    var bds = document.querySelectorAll('.modal-backdrop');
+    for (var i = 0; i < bds.length; i++) bds[i].remove();
+    document.body.classList.remove('modal-open');
+    document.body.style.removeProperty('overflow');
+    document.body.style.removeProperty('padding-right');
+  }
+  var CLOSE_SEL = '[data-dismiss="modal"],[data-bs-dismiss="modal"],.modal .close,.modal .btn-close,' +
+                  '.modal [aria-label="Close"],.modal .modal-close';
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest(CLOSE_SEL);
+    if (!btn) {
+      // plain "Close" / "বন্ধ" buttons inside a modal footer or header
+      var b = e.target.closest && e.target.closest('.modal button, .modal a');
+      if (b && /^\s*(close|বন্ধ|×|x|✕)\s*$/i.test(b.textContent || '')) btn = b;
+    }
+    if (!btn) return;
+    var modal = btn.closest('.modal, [role="dialog"]');
+    if (!modal) return;
+    setTimeout(function () { if (isShown(modal) && modal.classList.contains('show') || modal.style.display === 'block') forceHide(modal); }, 400);
+  }, true);
+
   /* ---------- Web Notifications -> Android notifications ---------- */
   if (!window.Notification) try {
     var MBNotification = function (title, opts) {
