@@ -196,12 +196,18 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState);
+        String restoreUrl = savedInstanceState == null ? null
+                : savedInstanceState.getString("mb_url");
+        boolean splashWasDone = savedInstanceState != null
+                && savedInstanceState.getBoolean("mb_splash_done", false);
+        if (restoreUrl != null && isSiteUrl(Uri.parse(restoreUrl)) && splashWasDone) {
+            // Screen was recreated by Android: reload where the user was (restoreState can leave it blank)
             splash.setVisibility(View.GONE);
             splashGone = true;
+            webView.loadUrl(restoreUrl);
         } else {
-            webView.loadUrl(startUrlFrom(getIntent()));
+            webView.loadUrl(restoreUrl != null && isSiteUrl(Uri.parse(restoreUrl))
+                    ? restoreUrl : startUrlFrom(getIntent()));
             playSplash();
         }
     }
@@ -1096,7 +1102,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        webView.saveState(outState);
+        String u = webView.getUrl();
+        outState.putBoolean("mb_splash_done", splashGone);
+        outState.putString("mb_url", u != null && isSiteUrl(Uri.parse(u)) ? u : null);
     }
 
     @Override

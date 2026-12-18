@@ -3,27 +3,21 @@ O=/tmp/shots; mkdir -p $O
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -c
 adb shell am start -n com.mothersbdsoft.app/.MainActivity
-for t in 0.5 1.0 1.5 2.0 2.5 3.0 4.0 6.0 9.0; do
-  sleep 0.5; [ "$t" = "4.0" ] && sleep 0.5; [ "$t" = "6.0" ] && sleep 1.5; [ "$t" = "9.0" ] && sleep 2.5
-  adb exec-out screencap -p > $O/t_$t.png
+for t in 01 02 03 04 05 06 07 08 10 12 16 20; do
+  adb exec-out screencap -p > $O/t_$t.png; sleep 0.4
 done
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml $O/ui_perm.xml
-# accept permission dialogs
-for i in 1 2 3 4; do
+sleep 3; adb exec-out screencap -p > $O/t_30.png
+for i in 1 2 3 4 5; do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null
   B=$(grep -oE 'text="(Allow|While using the app|Only this time)"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' /tmp/ui.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]')
   [ -z "$B" ] && break
+  adb exec-out screencap -p > $O/perm_$i.png
   read x1 y1 x2 y2 <<< $(echo $B | tr '[],' '   ')
   adb shell input tap $(( (x1+x2)/2 )) $(( (y1+y2)/2 )); sleep 1.5
-  adb exec-out screencap -p > $O/perm_$i.png
 done
-sleep 3; adb exec-out screencap -p > $O/after_perms.png
-# swipe down on page (pull-to-refresh should not trigger)
-adb shell input swipe 540 800 540 1800 300; sleep 1; adb exec-out screencap -p > $O/after_swipe.png
-# scroll up
-adb shell input swipe 540 1800 540 600 300; sleep 1; adb exec-out screencap -p > $O/scrolled.png
-# back press -> exit dialog
+sleep 2; adb exec-out screencap -p > $O/after_perms.png
+adb shell input swipe 540 900 540 1900 300; sleep 1.5; adb exec-out screencap -p > $O/after_swipe_down.png
+adb shell input swipe 540 1900 540 700 300; sleep 1; adb exec-out screencap -p > $O/after_swipe_up.png
 adb shell input keyevent 4; sleep 1; adb exec-out screencap -p > $O/back.png
 adb logcat -d > $O/logcat_full.txt
-grep -iE "AndroidRuntime|FATAL|chromium|Console|mothersbd" $O/logcat_full.txt | tail -200 > $O/logcat.txt
-ls -la $O
+grep -iE "FATAL|AndroidRuntime: (FATAL|java)|destroy\(\) called|Console" $O/logcat_full.txt | tail -100 > $O/logcat.txt
