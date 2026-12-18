@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/welcome"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#99000000"
+    android:clickable="true"
+    android:elevation="15dp"
+    android:visibility="gone">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:clipToPadding="false"
+        android:fillViewport="false"
+        android:paddingTop="40dp"
+        android:paddingBottom="40dp">
+
+        <FrameLayout
+            android:id="@+id/welcomeCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="26dp"
+            android:layout_marginRight="26dp"
+            android:background="@drawable/card_white"
+            android:elevation="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingLeft="24dp"
+                android:paddingTop="26dp"
+                android:paddingRight="24dp"
+                android:paddingBottom="22dp">
+
+                <ImageView
+                    android:id="@+id/wLogo"
+                    android:layout_width="120dp"
+                    android:layout_height="82dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/splash_logo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="sans-serif-black"
+                    android:text="@string/app_name"
+                    android:textColor="@color/purple"
+                    android:textSize="32sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="The Digital Business Network"
+                    android:textColor="#333333"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Mobile Recharge"
+                    android:textColor="@color/purple"
+                    android:textSize="15sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/divider_purple" />
+
+                <LinearLayout
+                    android:id="@+id/wRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout style="@style/WRow">
+                        <TextView style="@style/WEmoji" android:text="🛒" />
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                            <TextView style="@style/WTitle" android:text="POS Software" />
+                            <TextView style="@style/WSub" android:text="স্মার্ট বিক্রয় ব্যবস্থাপনা" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/WRow">
+                        <TextView style="@style/WEmoji" android:text="📱" />
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                            <TextView style="@style/WTitle" android:text="মোবাইল রিচার্জ" />
+                            <TextView style="@style/WSub" android:text="সকল অপারেটরের রিচার্জ" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/WRow">
+                        <TextView style="@style/WEmoji" android:text="🌐" />
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                            <TextView style="@style/WTitle" android:text="ডিজিটাল সেবা" />
+                            <TextView style="@style/WSub" android:text="ইন্টারনেট এবং সেবা" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/WRow">
+                        <TextView style="@style/WEmoji" android:text="💡" />
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                            <TextView style="@style/WTitle" android:text="বিল পেমেন্ট" />
+                            <TextView style="@style/WSub" android:text="বিদ্যুৎ, গ্যাস, পানি বিল" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/WRow">
+                        <TextView style="@style/WEmoji" android:text="🔒" />
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                            <TextView style="@style/WTitle" android:text="নিরাপদ লেনদেন" />
+                            <TextView style="@style/WSub" android:text="দ্রুত এবং নিরাপদ লেনদেন" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/WRow">
+                        <TextView style="@style/WEmoji" android:text="📞" />
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                            <TextView style="@style/WTitle" android:text="২৪/৭ সাপোর্ট" />
+                            <TextView style="@style/WSub" android:text="সর্বদা আপনার সেবায় নিয়োজিত" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/divider_purple" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="প্রযুক্তির ছোঁয়ায় আপনার ব্যবসা"
+                    android:textColor="#555555"
+                    android:textSize="14sp"
+                    android:textStyle="italic" />
+
+                <TextView
+                    android:id="@+id/wPhone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/item_press"
+                    android:drawableLeft="@drawable/ic_call"
+                    android:drawablePadding="8dp"
+                    android:drawableTint="@color/purple"
+                    android:gravity="center_vertical"
+                    android:padding="6dp"
+                    android:text="01924206090"
+                    android:textColor="@color/purple"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/wClose"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="12dp"
+                android:background="@drawable/close_bg"
+                android:contentDescription="Close"
+                android:padding="9dp"
+                android:src="@drawable/ic_close" />
+        </FrameLayout>
+    </ScrollView>
+</FrameLayout>

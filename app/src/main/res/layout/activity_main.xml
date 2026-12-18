@@ -170,6 +170,9 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- ============ welcome popup ============ -->
+    <include layout="@layout/welcome_popup" />
+
     <!-- ============ animated splash ============ -->
     <FrameLayout
         android:id="@+id/splash"

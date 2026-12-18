@@ -353,7 +353,8 @@ public class MainActivity extends Activity {
                 .setInterpolator(new AccelerateDecelerateInterpolator())
                 .withEndAction(() -> {
                     splash.setVisibility(View.GONE);
-                    askStartupPermissions();
+                    if (isLoginPage(currentUrl)) showWelcome();
+                    else askStartupPermissions();
                 }).start();
         content.setAlpha(0f);
         content.setTranslationY(dp(24));
@@ -362,6 +363,71 @@ public class MainActivity extends Activity {
         bar.setTranslationY(dp(80));
         bar.animate().translationY(0f).setStartDelay(200).setDuration(500)
                 .setInterpolator(new OvershootInterpolator(1.1f)).start();
+    }
+
+    // ====================================================================== welcome popup
+
+    private static boolean isLoginPage(String url) {
+        return isHomePath(url) || (url != null && url.toLowerCase().contains("login")
+                && !url.contains("add-agent"));
+    }
+
+    private void showWelcome() {
+        View w = findViewById(R.id.welcome);
+        View card = findViewById(R.id.welcomeCard);
+        ViewGroup rows = findViewById(R.id.wRows);
+        View close = findViewById(R.id.wClose);
+        View phone = findViewById(R.id.wPhone);
+        View logo = findViewById(R.id.wLogo);
+
+        w.setVisibility(View.VISIBLE);
+        w.setAlpha(0f);
+        w.animate().alpha(1f).setDuration(250).start();
+
+        card.setScaleX(0.8f);
+        card.setScaleY(0.8f);
+        card.setTranslationY(dp(40));
+        card.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(480)
+                .setInterpolator(new OvershootInterpolator(1.2f)).start();
+
+        logo.setRotation(-15f);
+        logo.setScaleX(0.5f);
+        logo.setScaleY(0.5f);
+        logo.animate().rotation(0f).scaleX(1f).scaleY(1f).setStartDelay(180).setDuration(600)
+                .setInterpolator(new OvershootInterpolator(2f)).start();
+
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            View r = rows.getChildAt(i);
+            r.setAlpha(0f);
+            r.setTranslationX(-dp(30));
+            r.animate().alpha(1f).translationX(0f).setStartDelay(300 + i * 80L).setDuration(400)
+                    .setInterpolator(new DecelerateInterpolator(2f)).start();
+        }
+
+        addPressEffect(close);
+        addPressEffect(phone);
+        close.setOnClickListener(v -> { haptic(v); hideWelcome(); });
+        w.setOnClickListener(v -> hideWelcome()); // tap outside closes
+        card.setOnClickListener(v -> { });        // taps on the card don't
+        phone.setOnClickListener(v -> openExternal(
+                new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + HELPLINE))));
+    }
+
+    private void hideWelcome() {
+        View w = findViewById(R.id.welcome);
+        if (w.getVisibility() != View.VISIBLE || w.getTag() != null) return;
+        w.setTag("closing");
+        findViewById(R.id.welcomeCard).animate().scaleX(0.85f).scaleY(0.85f)
+                .translationY(dp(30)).setDuration(220).start();
+        w.animate().alpha(0f).setDuration(240).withEndAction(() -> {
+            w.setVisibility(View.GONE);
+            w.setTag(null);
+            askStartupPermissions();
+        }).start();
+    }
+
+    private boolean welcomeOpen() {
+        return findViewById(R.id.welcome).getVisibility() == View.VISIBLE;
     }
 
     // ====================================================================== bottom bar
@@ -998,6 +1064,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (!splashGone) return;
+        if (welcomeOpen()) { hideWelcome(); return; }
         if (offlineView.getVisibility() == View.VISIBLE && webView.canGoBack()) {
             hideOffline();
             webView.goBack();
