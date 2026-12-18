@@ -5,61 +5,294 @@
     android:layout_height="match_parent"
     android:background="@color/white">
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/swipe"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <WebView
-            android:id="@+id/webview"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-
-    <ProgressBar
-        android:id="@+id/progress"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:max="100"
-        android:progressTint="@color/brand"
-        android:visibility="gone" />
-
-    <!-- Shown when there is no internet -->
+    <!-- ============ main content ============ -->
     <LinearLayout
-        android:id="@+id/offline"
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/white"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="32dp"
-        android:visibility="gone">
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/offline_title"
-            android:textColor="#222222"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="@string/offline_msg"
-            android:textColor="#666666"
-            android:textSize="15sp" />
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipe"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
-        <Button
-            android:id="@+id/retry"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="@color/brand"
-            android:text="@string/retry"
-            android:textColor="@color/white" />
+                <WebView
+                    android:id="@+id/webview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            <ProgressBar
+                android:id="@+id/progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:max="100"
+                android:progressDrawable="@drawable/progress_red"
+                android:visibility="gone" />
+
+            <!-- logo loader shown on slow page loads -->
+            <LinearLayout
+                android:id="@+id/loader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="@drawable/loader_card"
+                android:elevation="10dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingLeft="28dp" android:paddingRight="28dp"
+                android:paddingTop="20dp" android:paddingBottom="20dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/loaderLogo"
+                    android:layout_width="96dp"
+                    android:layout_height="66dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/splash_logo" />
+
+                <LinearLayout
+                    android:id="@+id/loaderDots"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <View android:layout_width="7dp" android:layout_height="7dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:background="@drawable/dot" />
+                    <View android:layout_width="7dp" android:layout_height="7dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:background="@drawable/dot" />
+                    <View android:layout_width="7dp" android:layout_height="7dp" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:background="@drawable/dot" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- no internet -->
+            <LinearLayout
+                android:id="@+id/offline"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/splash_bg"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="32dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:src="@drawable/ic_wifi_off" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/offline_title"
+                    android:textColor="@color/ink"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="@string/offline_msg"
+                    android:textColor="#6B6B6B"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/retry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="28dp"
+                    android:background="@drawable/btn_red"
+                    android:elevation="6dp"
+                    android:gravity="center"
+                    android:paddingLeft="36dp" android:paddingRight="36dp"
+                    android:text="@string/retry"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- ============ bottom bar ============ -->
+        <LinearLayout
+            android:id="@+id/bar"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:background="@drawable/bar_bg"
+            android:elevation="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout android:id="@+id/navHome" style="@style/BarItem">
+                <ImageView android:id="@+id/navHomeIc" style="@style/BarIcon" android:src="@drawable/ic_home" />
+                <TextView android:id="@+id/navHomeTx" style="@style/BarText" android:text="@string/nav_home" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/navBack" style="@style/BarItem">
+                <ImageView style="@style/BarIcon" android:src="@drawable/ic_back" />
+                <TextView style="@style/BarText" android:text="@string/nav_back" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/navRefresh"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bar_center"
+                    android:elevation="8dp"
+                    android:padding="13dp"
+                    android:src="@drawable/ic_refresh"
+                    android:tint="@color/white" />
+            </FrameLayout>
+
+            <LinearLayout android:id="@+id/navSupport" style="@style/BarItem">
+                <ImageView style="@style/BarIcon" android:src="@drawable/ic_chat" />
+                <TextView style="@style/BarText" android:text="@string/nav_support" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/navCall" style="@style/BarItem">
+                <ImageView style="@style/BarIcon" android:src="@drawable/ic_call" />
+                <TextView style="@style/BarText" android:text="@string/nav_call" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
+
+    <!-- ============ animated splash ============ -->
+    <FrameLayout
+        android:id="@+id/splash"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/splash_bg"
+        android:clickable="true"
+        android:elevation="20dp">
+
+        <View
+            android:id="@+id/glow"
+            android:layout_width="380dp"
+            android:layout_height="380dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="70dp"
+            android:alpha="0"
+            android:background="@drawable/glow" />
+
+        <View
+            android:id="@+id/ring1"
+            android:layout_width="250dp"
+            android:layout_height="250dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="70dp"
+            android:alpha="0"
+            android:background="@drawable/ring" />
+
+        <View
+            android:id="@+id/ring2"
+            android:layout_width="250dp"
+            android:layout_height="250dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="70dp"
+            android:alpha="0"
+            android:background="@drawable/ring" />
+
+        <FrameLayout
+            android:id="@+id/logoBox"
+            android:layout_width="230dp"
+            android:layout_height="160dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="70dp"
+            android:alpha="0">
+
+            <ImageView
+                android:id="@+id/logo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:src="@drawable/splash_logo" />
+
+            <View
+                android:id="@+id/shine"
+                android:layout_width="70dp"
+                android:layout_height="match_parent"
+                android:alpha="0.9"
+                android:background="@drawable/shine"
+                android:rotation="18"
+                android:translationX="-120dp" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="130dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/appName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.02"
+                android:text="@string/app_name"
+                android:textColor="@color/ink"
+                android:textSize="30sp" />
+
+            <TextView
+                android:id="@+id/tagline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:alpha="0"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.12"
+                android:text="@string/tagline"
+                android:textAllCaps="true"
+                android:textColor="@color/brand"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="56dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/splashDots"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0"
+                android:orientation="horizontal">
+
+                <View android:layout_width="8dp" android:layout_height="8dp" android:layout_marginLeft="4dp" android:layout_marginRight="4dp" android:background="@drawable/dot" />
+                <View android:layout_width="8dp" android:layout_height="8dp" android:layout_marginLeft="4dp" android:layout_marginRight="4dp" android:background="@drawable/dot" />
+                <View android:layout_width="8dp" android:layout_height="8dp" android:layout_marginLeft="4dp" android:layout_marginRight="4dp" android:background="@drawable/dot" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/services"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:alpha="0"
+                android:text="@string/services"
+                android:textColor="#8A8A8A"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

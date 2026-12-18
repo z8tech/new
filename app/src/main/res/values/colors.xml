@@ -1,5 +1,6 @@
 <resources>
-    <!-- Change "brand" to match the website's main colour -->
-    <color name="brand">#0B6E4F</color>
+    <color name="brand">#E30A0B</color>
+    <color name="brand_dark">#B30608</color>
+    <color name="ink">#1A1A1A</color>
     <color name="white">#FFFFFF</color>
 </resources>
