@@ -121,6 +121,7 @@ public class MainActivity extends Activity {
     private boolean docStartScript = false;
 
     private boolean splashPending = false;
+    private boolean mainFrameError = false;
     private WindowInsetsControllerCompat barIcons;
     private boolean splashAnimDone = false, firstPageLoaded = false, splashGone = false;
     private int notifId = 100;
@@ -666,6 +667,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             if (url != null) currentUrl = url;
+            mainFrameError = false;
             // red loading line removed
             ui.removeCallbacks(showLoader);
             ui.postDelayed(showLoader, 1200);
@@ -687,6 +689,7 @@ public class MainActivity extends Activity {
             progress.setVisibility(View.GONE);
             swipe.setRefreshing(false);
             hideLoader();
+            if (!mainFrameError && offlineView.getVisibility() == View.VISIBLE) hideOffline();
             CookieManager.getInstance().flush();
             if (!docStartScript && url != null && isSiteUrl(Uri.parse(url))) {
                 view.evaluateJavascript(injectJs, null);
@@ -696,13 +699,13 @@ public class MainActivity extends Activity {
 
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-            if (request.isForMainFrame()) showOffline();
+            if (request.isForMainFrame()) { mainFrameError = true; showOffline(); }
         }
 
         @SuppressWarnings("deprecation")
         @Override
         public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) showOffline();
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) { mainFrameError = true; showOffline(); }
         }
     }
 

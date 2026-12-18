@@ -1,6 +1,7 @@
 set -x
 O=/tmp/shots; mkdir -p $O
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+for i in $(seq 1 30); do adb shell ping -c1 -W2 8.8.8.8 >/dev/null 2>&1 && break; sleep 2; done
 adb logcat -c
 adb shell am start -n com.mothersbdsoft.app/.MainActivity
 for t in 02 04 06 08 10 12 14; do adb exec-out screencap -p > $O/t_$t.png; sleep 0.6; done
