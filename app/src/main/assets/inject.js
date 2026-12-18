@@ -27,6 +27,33 @@
   } catch (e) {}
 
 
+  /* ---------- Copy buttons (clipboard) ---------- */
+  try {
+    var appCopy = function (t) { A.copyText(String(t == null ? '' : t)); return Promise.resolve(); };
+    if (!navigator.clipboard) {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: appCopy }, configurable: true });
+    } else {
+      var orig = navigator.clipboard.writeText && navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = function (t) {
+        A.copyText(String(t == null ? '' : t));
+        return orig ? orig(t).catch(function () {}) : Promise.resolve();
+      };
+    }
+    var origExec = document.execCommand.bind(document);
+    document.execCommand = function (cmd) {
+      if (String(cmd).toLowerCase() === 'copy') {
+        var sel = '';
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
+          sel = ae.value.substring(ae.selectionStart || 0, ae.selectionEnd || ae.value.length);
+        }
+        if (!sel && window.getSelection) sel = String(window.getSelection());
+        if (sel) A.copyText(sel);
+      }
+      return origExec.apply(document, arguments);
+    };
+  } catch (e) {}
+
   /* ---------- Contact picker ---------- */
   var PHONE_RE = /(mobile|phone|msisdn|মোবাইল|ফোন)/i;
   var NOT_PHONE_RE = /(amount|taka|tk|price|balance|টাকা|পরিমাণ|pin|pass|otp|code|search|nid|account|trx|transaction)/i;

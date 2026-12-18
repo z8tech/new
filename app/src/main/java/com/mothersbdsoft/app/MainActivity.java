@@ -160,7 +160,10 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        s.setUserAgentString(s.getUserAgentString() + " MothersBDApp/2.0");
+        // Identify exactly like Chrome on this phone (some pages reject in-app browsers)
+        s.setUserAgentString(s.getUserAgentString()
+                .replace("; wv)", ")")
+                .replaceAll("Version/[0-9.]+ ", ""));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         CookieManager cm = CookieManager.getInstance();
@@ -577,9 +580,13 @@ public class MainActivity extends Activity {
             return false;
         }
         if (scheme.equals("http") || scheme.equals("https")) {
-            if (isSiteUrl(uri)) return false;
-            openExternal(new Intent(Intent.ACTION_VIEW, uri));
-            return true;
+            // Social / store links open in their own apps; everything else
+            // (payment gateways, bKash/Nagad pages, etc.) stays inside the app.
+            if (opensInOwnApp(uri)) {
+                openExternal(new Intent(Intent.ACTION_VIEW, uri));
+                return true;
+            }
+            return false;
         }
         switch (scheme) {
             case "tel": {
@@ -611,6 +618,22 @@ public class MainActivity extends Activity {
                 openExternal(new Intent(Intent.ACTION_VIEW, uri));
                 return true;
         }
+    }
+
+    private static final String[] OWN_APP_HOSTS = {
+            "facebook.com", "fb.com", "fb.me", "m.me", "messenger.com", "fb.watch",
+            "youtube.com", "youtu.be", "wa.me", "whatsapp.com", "t.me", "telegram.me",
+            "play.google.com", "maps.google.com", "maps.app.goo.gl", "instagram.com",
+            "tiktok.com", "twitter.com", "x.com", "linkedin.com", "imo.im"};
+
+    private static boolean opensInOwnApp(Uri uri) {
+        String h = uri.getHost();
+        if (h == null) return false;
+        h = h.toLowerCase();
+        for (String d : OWN_APP_HOSTS) {
+            if (h.equals(d) || h.endsWith("." + d)) return true;
+        }
+        return false;
     }
 
     private void openExternal(Intent intent) {
@@ -923,6 +946,21 @@ public class MainActivity extends Activity {
             if (!fromSite()) return;
             final String n = number == null ? "" : number.replaceAll("[^0-9+]", "");
             ui.post(() -> openExternal(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))));
+        }
+
+        @JavascriptInterface
+        public void copyText(String text) {
+            if (!fromSite()) return;
+            ui.post(() -> {
+                android.content.ClipboardManager cb = (android.content.ClipboardManager)
+                        getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cb != null) {
+                    cb.setPrimaryClip(android.content.ClipData.newPlainText("Mothers BD", text));
+                    if (Build.VERSION.SDK_INT < 33) {
+                        Toast.makeText(MainActivity.this, "Copied", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
