@@ -178,8 +178,7 @@ public class MainActivity extends Activity {
         webView.setDownloadListener(this::startDownload);
 
         swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.brand));
-        swipe.setOnRefreshListener(() -> webView.reload());
-        swipe.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
+        swipe.setEnabled(false); // site scrolls inside its own sections; pull-to-refresh misfires
 
         setupBottomBar();
         setupLoaderAnimation();
@@ -301,8 +300,8 @@ public class MainActivity extends Activity {
 
         bounceDots((ViewGroup) dots, 1100);
 
-        ui.postDelayed(() -> { splashAnimDone = true; maybeHideSplash(); }, 2200);
-        ui.postDelayed(() -> { firstPageLoaded = true; maybeHideSplash(); }, 6000); // never wait forever
+        ui.postDelayed(() -> { splashAnimDone = true; maybeHideSplash(); }, 2000);
+        ui.postDelayed(() -> { firstPageLoaded = true; maybeHideSplash(); }, 4000); // never wait longer
     }
 
     private ObjectAnimator ripple(View v, long delay) {
@@ -352,12 +351,12 @@ public class MainActivity extends Activity {
                 .setInterpolator(new AccelerateDecelerateInterpolator())
                 .withEndAction(() -> {
                     splash.setVisibility(View.GONE);
+                    splash.setAlpha(0f);
                     askStartupPermissions();
                 }).start();
-        content.setAlpha(0f);
-        content.setTranslationY(dp(24));
-        content.animate().alpha(1f).translationY(0f).setDuration(500)
-                .setInterpolator(new DecelerateInterpolator(2f)).start();
+        content.setAlpha(1f);
+        content.setTranslationY(0f);
+        webView.setAlpha(1f);
     }
 
     // ====================================================================== welcome popup
@@ -499,7 +498,8 @@ public class MainActivity extends Activity {
     private final Runnable showLoader = new Runnable() {
         @Override
         public void run() {
-            if (!splashGone || offlineView.getVisibility() == View.VISIBLE) return;
+            if (!splashGone || offlineView.getVisibility() == View.VISIBLE
+                    || webView.getProgress() >= 70) return;
             loader.setVisibility(View.VISIBLE);
             loader.setAlpha(0f);
             loader.setScaleX(0.85f);
@@ -621,11 +621,14 @@ public class MainActivity extends Activity {
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             if (url != null) currentUrl = url;
             progress.setVisibility(View.VISIBLE);
-            swipe.setEnabled(url == null || !url.contains("chat"));
             ui.removeCallbacks(showLoader);
-            ui.postDelayed(showLoader, 700);
-            webView.animate().alpha(0.55f).setDuration(200).start();
+            ui.postDelayed(showLoader, 1200);
             highlightHome(isHomePath(url));
+        }
+
+        @Override
+        public void onPageCommitVisible(WebView view, String url) {
+            pageVisible();
         }
 
         @Override
@@ -638,15 +641,11 @@ public class MainActivity extends Activity {
             progress.setVisibility(View.GONE);
             swipe.setRefreshing(false);
             hideLoader();
-            webView.animate().alpha(1f).setDuration(260).start();
             CookieManager.getInstance().flush();
             if (!docStartScript && url != null && isSiteUrl(Uri.parse(url))) {
                 view.evaluateJavascript(injectJs, null);
             }
-            if (!firstPageLoaded) {
-                firstPageLoaded = true;
-                maybeHideSplash();
-            }
+            pageVisible();
         }
 
         @Override
@@ -658,6 +657,14 @@ public class MainActivity extends Activity {
         @Override
         public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) showOffline();
+        }
+    }
+
+    private void pageVisible() {
+        hideLoader();
+        if (!firstPageLoaded) {
+            firstPageLoaded = true;
+            maybeHideSplash();
         }
     }
 
@@ -692,7 +699,12 @@ public class MainActivity extends Activity {
         @Override
         public void onProgressChanged(WebView view, int newProgress) {
             progress.setProgress(newProgress);
-            if (newProgress >= 100) progress.setVisibility(View.GONE);
+            if (newProgress >= 70) pageVisible();
+            if (newProgress >= 100) {
+                progress.setVisibility(View.GONE);
+                swipe.setRefreshing(false);
+                hideLoader();
+            }
         }
 
         /* --- website popups: alert / confirm / prompt as app dialogs --- */
