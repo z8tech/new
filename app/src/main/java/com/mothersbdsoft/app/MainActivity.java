@@ -121,6 +121,7 @@ public class MainActivity extends Activity {
     private boolean docStartScript = false;
 
     private boolean splashPending = false;
+    private WindowInsetsControllerCompat barIcons;
     private boolean splashAnimDone = false, firstPageLoaded = false, splashGone = false;
     private int notifId = 100;
 
@@ -205,6 +206,8 @@ public class MainActivity extends Activity {
             // Screen was recreated by Android: reload where the user was (restoreState can leave it blank)
             splash.setVisibility(View.GONE);
             splashGone = true;
+            barIcons.setAppearanceLightStatusBars(false);
+            barIcons.setAppearanceLightNavigationBars(false);
             webView.loadUrl(restoreUrl);
         } else {
             webView.loadUrl(restoreUrl != null && isSiteUrl(Uri.parse(restoreUrl))
@@ -217,8 +220,10 @@ public class MainActivity extends Activity {
         View root = findViewById(R.id.root);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WindowInsetsControllerCompat c = new WindowInsetsControllerCompat(getWindow(), root);
-        c.setAppearanceLightStatusBars(true);
+        barIcons = c;
+        c.setAppearanceLightStatusBars(true);   // splash is light
         c.setAppearanceLightNavigationBars(true);
+        root.setBackgroundColor(0xFF0A0F1A);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
@@ -368,6 +373,8 @@ public class MainActivity extends Activity {
                 .withEndAction(() -> {
                     splash.setVisibility(View.GONE);
                     splash.setAlpha(0f);
+                    barIcons.setAppearanceLightStatusBars(false);
+                    barIcons.setAppearanceLightNavigationBars(false);
                     askStartupPermissions();
                 }).start();
         content.setAlpha(1f);
@@ -772,6 +779,11 @@ public class MainActivity extends Activity {
         @Override
         public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
             if (!isSiteUrl(Uri.parse(origin))) { callback.invoke(origin, false, false); return; }
+            if (!splashGone) {               // wait until the opening animation is done
+                pendingGeoOrigin = origin;
+                pendingGeoCallback = callback;
+                return;
+            }
             if (hasPerm(Manifest.permission.ACCESS_FINE_LOCATION)
                     || hasPerm(Manifest.permission.ACCESS_COARSE_LOCATION)) {
                 callback.invoke(origin, true, false);
@@ -970,6 +982,9 @@ public class MainActivity extends Activity {
         }
         if (!need.isEmpty()) {
             ActivityCompat.requestPermissions(this, need.toArray(new String[0]), REQ_STARTUP);
+        } else if (pendingGeoCallback != null) {
+            pendingGeoCallback.invoke(pendingGeoOrigin, true, false);
+            pendingGeoCallback = null;
         }
     }
 
@@ -994,6 +1009,7 @@ public class MainActivity extends Activity {
                             "window.__mbContactsLoaded && window.__mbContactsLoaded(null,'denied')", null);
                 }
                 break;
+            case REQ_STARTUP:
             case REQ_LOCATION:
                 if (pendingGeoCallback != null) {
                     boolean any = hasPerm(Manifest.permission.ACCESS_FINE_LOCATION)

@@ -3,8 +3,8 @@
         <item name="android:colorPrimary">@color/brand</item>
         <item name="android:colorPrimaryDark">@color/white</item>
         <item name="android:colorAccent">@color/brand</item>
-        <item name="android:statusBarColor">@color/white</item>
-        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:statusBarColor">#0A0F1A</item>
+        <item name="android:navigationBarColor">#0A0F1A</item>
         <item name="android:windowBackground">@drawable/splash_bg</item>
         <item name="android:alertDialogTheme">@style/AppDialog</item>
     </style>
