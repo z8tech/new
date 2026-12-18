@@ -219,7 +219,6 @@ public class MainActivity extends Activity {
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
             boolean keyboard = insets.isVisible(WindowInsetsCompat.Type.ime());
             content.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
-            bar.setVisibility(keyboard ? View.GONE : View.VISIBLE); // more room while typing
             return WindowInsetsCompat.CONSUMED;
         });
     }
@@ -360,9 +359,6 @@ public class MainActivity extends Activity {
         content.setTranslationY(dp(24));
         content.animate().alpha(1f).translationY(0f).setDuration(500)
                 .setInterpolator(new DecelerateInterpolator(2f)).start();
-        bar.setTranslationY(dp(80));
-        bar.animate().translationY(0f).setStartDelay(200).setDuration(500)
-                .setInterpolator(new OvershootInterpolator(1.1f)).start();
     }
 
     // ====================================================================== welcome popup
