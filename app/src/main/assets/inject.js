@@ -4,10 +4,9 @@
   window.__mbAppReady = true;
   var A = window.AndroidApp;
   if (!A) return;
-  window.Android = window.Android || A; // alias for site code
 
   /* ---------- Web Notifications -> Android notifications ---------- */
-  try {
+  if (!window.Notification) try {
     var MBNotification = function (title, opts) {
       opts = opts || {};
       A.showNotification(String(title || ''), String(opts.body || ''));
@@ -220,8 +219,10 @@
     if (!visible) return;
     var parent = btn.parentNode;
     var pr = parent.getBoundingClientRect(), ir = input.getBoundingClientRect();
-    btn.style.top = (ir.top - pr.top + parent.scrollTop + (ir.height - 34) / 2) + 'px';
-    btn.style.left = (ir.right - pr.left + parent.scrollLeft - 42) + 'px';
+    var top = (ir.top - pr.top + parent.scrollTop + (ir.height - 34) / 2) + 'px';
+    var left = (ir.right - pr.left + parent.scrollLeft - 42) + 'px';
+    if (btn.style.top !== top) btn.style.top = top;
+    if (btn.style.left !== left) btn.style.left = left;
   }
 
   var tracked = [];
@@ -267,9 +268,14 @@
 
   function start() {
     scan();
-    new MutationObserver(schedule).observe(document.documentElement,
-      { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var t = muts[i].target;
+        if (!(t.id === 'mb-cmodal' || (t.closest && t.closest('#mb-cmodal')))) { schedule(); return; }
+      }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
     window.addEventListener('resize', schedule);
+    document.addEventListener('click', function () { setTimeout(schedule, 400); }, true);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

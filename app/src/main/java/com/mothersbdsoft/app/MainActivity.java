@@ -553,6 +553,11 @@ public class MainActivity extends Activity {
         Uri uri = Uri.parse(url);
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
 
+        // Let the page handle its own script/anchor links (menus, toggles, tabs)
+        if (scheme.isEmpty() || scheme.equals("javascript") || scheme.equals("about")
+                || scheme.equals("data") || scheme.equals("blob")) {
+            return false;
+        }
         if (scheme.equals("http") || scheme.equals("https")) {
             if (isSiteUrl(uri)) return false;
             openExternal(new Intent(Intent.ACTION_VIEW, uri));
