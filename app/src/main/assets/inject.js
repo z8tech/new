@@ -31,8 +31,16 @@
   var PHONE_RE = /(mobile|phone|msisdn|মোবাইল|ফোন)/i;
   var NOT_PHONE_RE = /(amount|taka|tk|price|balance|টাকা|পরিমাণ|pin|pass|otp|code|search|nid|account|trx|transaction)/i;
 
+  function noContactsHere(el) {
+    var path = location.pathname.replace(/\/+$/, '');
+    if (path === '' || /login|register|add-agent/i.test(path)) return true;   // login / sign-up pages
+    var f = el.form || (el.closest && el.closest('form'));
+    return !!(f && f.querySelector('input[type=password]'));                   // forms with PIN/password
+  }
+
   function isPhoneInput(el) {
     if (!el || el.tagName !== 'INPUT') return false;
+    if (noContactsHere(el)) return false;
     var t = (el.type || 'text').toLowerCase();
     if (t === 'tel') return true;
     if (t !== 'text' && t !== 'number' && t !== 'search') return false;
