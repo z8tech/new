@@ -5,6 +5,34 @@
   var A = window.AndroidApp;
   if (!A) return;
 
+  /* ---------- Site menu fix: metisMenu plugin missing ----------
+     The site calls $(...).metisMenu() but the plugin isn't loaded, which throws
+     an error and stops the rest of the menu code (incl. the ☰ button).
+     This listener runs before jQuery's own ready handlers. */
+  document.addEventListener('DOMContentLoaded', function () {
+    var $ = window.jQuery;
+    if (!$ || !$.fn || $.fn.metisMenu) return;
+    $.fn.metisMenu = function () {
+      return this.each(function () {
+        var menu = $(this);
+        if (menu.data('mbMetis')) return;
+        menu.data('mbMetis', true).addClass('metismenu');
+        menu.find('li').each(function () {
+          var sub = $(this).children('ul');
+          if (sub.length && !$(this).hasClass('mm-active')) sub.hide();
+        });
+        menu.on('click', 'li > a', function (e) {
+          var li = $(this).parent(), sub = li.children('ul');
+          if (!sub.length) return;              // normal link: let it navigate
+          e.preventDefault();
+          li.siblings('.mm-active').removeClass('mm-active').children('ul').slideUp(200);
+          li.toggleClass('mm-active');
+          sub.stop(true, true).slideToggle(200);
+        });
+      });
+    };
+  });
+
   /* ---------- Web Notifications -> Android notifications ---------- */
   if (!window.Notification) try {
     var MBNotification = function (title, opts) {
@@ -60,7 +88,7 @@
 
   function noContactsHere(el) {
     var path = location.pathname.replace(/\/+$/, '');
-    if (path === '' || /login|register|add-agent/i.test(path)) return true;   // login / sign-up pages
+    if (path === '' || /login|register|add-agent|support-chat/i.test(path)) return true;   // login / sign-up pages
     var f = el.form || (el.closest && el.closest('form'));
     return !!(f && f.querySelector('input[type=password]'));                   // forms with PIN/password
   }
