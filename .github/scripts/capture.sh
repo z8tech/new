@@ -3,7 +3,7 @@ O=/tmp/shots; mkdir -p $O
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -c
 adb shell am start -n com.mothersbdsoft.app/.MainActivity
-for t in 01 02 03 04 05 06 07 08 10 12 16 20; do
+for t in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20; do
   adb exec-out screencap -p > $O/t_$t.png; sleep 0.4
 done
 sleep 3; adb exec-out screencap -p > $O/t_30.png

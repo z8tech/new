@@ -120,6 +120,7 @@ public class MainActivity extends Activity {
     private String injectJs = "";
     private boolean docStartScript = false;
 
+    private boolean splashPending = false;
     private boolean splashAnimDone = false, firstPageLoaded = false, splashGone = false;
     private int notifId = 100;
 
@@ -208,7 +209,7 @@ public class MainActivity extends Activity {
         } else {
             webView.loadUrl(restoreUrl != null && isSiteUrl(Uri.parse(restoreUrl))
                     ? restoreUrl : startUrlFrom(getIntent()));
-            playSplash();
+            splashPending = true; // starts once the screen is really visible
         }
     }
 
@@ -245,6 +246,15 @@ public class MainActivity extends Activity {
     }
 
     // ====================================================================== splash
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && splashPending) {
+            splashPending = false;
+            splash.post(this::playSplash);
+        }
+    }
 
     private void playSplash() {
         View logoBox = findViewById(R.id.logoBox);
@@ -306,8 +316,8 @@ public class MainActivity extends Activity {
 
         bounceDots((ViewGroup) dots, 1100);
 
-        ui.postDelayed(() -> { splashAnimDone = true; maybeHideSplash(); }, 2000);
-        ui.postDelayed(() -> { firstPageLoaded = true; maybeHideSplash(); }, 4000); // never wait longer
+        ui.postDelayed(() -> { splashAnimDone = true; maybeHideSplash(); }, 2300);
+        ui.postDelayed(() -> { firstPageLoaded = true; maybeHideSplash(); }, 5000); // never wait longer
     }
 
     private ObjectAnimator ripple(View v, long delay) {
