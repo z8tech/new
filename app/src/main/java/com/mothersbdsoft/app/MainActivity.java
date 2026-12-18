@@ -352,8 +352,7 @@ public class MainActivity extends Activity {
                 .setInterpolator(new AccelerateDecelerateInterpolator())
                 .withEndAction(() -> {
                     splash.setVisibility(View.GONE);
-                    if (isLoginPage(currentUrl)) showWelcome();
-                    else askStartupPermissions();
+                    askStartupPermissions();
                 }).start();
         content.setAlpha(0f);
         content.setTranslationY(dp(24));
