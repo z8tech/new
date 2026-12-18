@@ -35,7 +35,8 @@
                 android:layout_height="3dp"
                 android:max="100"
                 android:progressDrawable="@drawable/progress_red"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:alpha="0" />
 
             <!-- logo loader shown on slow page loads -->
             <LinearLayout

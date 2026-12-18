@@ -643,7 +643,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             if (url != null) currentUrl = url;
-            progress.setVisibility(View.VISIBLE);
+            // red loading line removed
             ui.removeCallbacks(showLoader);
             ui.postDelayed(showLoader, 1200);
             highlightHome(isHomePath(url));

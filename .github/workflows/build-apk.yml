@@ -40,3 +40,12 @@ jobs:
           git add MothersBD.apk
           git commit -qm "APK from ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk
+
+      - name: Publish public download (GitHub Release)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk MothersBD.apk
+          gh release delete app-latest -y --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create app-latest MothersBD.apk -R "$GITHUB_REPOSITORY" \
+            --title "Mothers BD App" --notes "Latest Mothers BD Android app" --latest
