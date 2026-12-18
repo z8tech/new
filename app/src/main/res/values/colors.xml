@@ -1,0 +1,5 @@
+<resources>
+    <!-- Change "brand" to match the website's main colour -->
+    <color name="brand">#0B6E4F</color>
+    <color name="white">#FFFFFF</color>
+</resources>
