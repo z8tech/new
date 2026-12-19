@@ -122,6 +122,7 @@ public class MainActivity extends Activity {
 
     private boolean splashPending = false;
     private boolean mainFrameError = false;
+    private volatile boolean canRefresh = true;
     private WindowInsetsControllerCompat barIcons;
     private boolean splashAnimDone = false, firstPageLoaded = false, splashGone = false;
     private int notifId = 100;
@@ -184,7 +185,10 @@ public class MainActivity extends Activity {
         webView.setDownloadListener(this::startDownload);
 
         swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.brand));
-        swipe.setEnabled(false); // site scrolls inside its own sections; pull-to-refresh misfires
+        // Pull down to refresh. The page tells us (via inject.js) whether the touched
+        // section is scrolled to the top, so scrolling up inside a section never reloads.
+        swipe.setOnRefreshListener(() -> webView.reload());
+        swipe.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0 || !canRefresh);
 
         setupBottomBar();
         setupLoaderAnimation();
@@ -668,6 +672,7 @@ public class MainActivity extends Activity {
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             if (url != null) currentUrl = url;
             mainFrameError = false;
+            canRefresh = true;
             // red loading line removed
             ui.removeCallbacks(showLoader);
             ui.postDelayed(showLoader, 1200);
@@ -903,6 +908,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean isApp() { return true; }
+
+        @JavascriptInterface
+        public void setCanRefresh(boolean can) { canRefresh = can; }
 
         /** Async: asks permission if needed, then calls window.__mbContactsLoaded(list). */
         @JavascriptInterface

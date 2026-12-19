@@ -33,6 +33,27 @@
     };
   });
 
+  /* ---------- Pull-to-refresh: only when the touched area is at its top ---------- */
+  function atTop(el) {
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      if (el.scrollTop > 0 && el.scrollHeight > el.clientHeight + 1) {
+        var oy = getComputedStyle(el).overflowY;
+        if (oy === 'auto' || oy === 'scroll' || el === document.body) return false;
+      }
+    }
+    return (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+  }
+  function popupOpen() {
+    return !!document.querySelector('.modal.show, .modal.in, #mb-cmodal') ||
+           (document.body && document.body.classList.contains('modal-open'));
+  }
+  document.addEventListener('touchstart', function (e) {
+    try { A.setCanRefresh(atTop(e.target) && !popupOpen()); } catch (x) {}
+  }, { capture: true, passive: true });
+  document.addEventListener('scroll', function (e) {
+    try { A.setCanRefresh(atTop(e.target === document ? document.body : e.target) && !popupOpen()); } catch (x) {}
+  }, { capture: true, passive: true });
+
   /* ---------- Web Notifications -> Android notifications ---------- */
   if (!window.Notification) try {
     var MBNotification = function (title, opts) {

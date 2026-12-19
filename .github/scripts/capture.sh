@@ -18,6 +18,8 @@ for i in 1 2 3 4 5; do
   adb shell input tap $(( (x1+x2)/2 )) $(( (y1+y2)/2 )); sleep 1.5
 done
 sleep 2; adb shell input keyevent 111; sleep 1; adb exec-out screencap -p > $O/login.png
+adb shell input swipe 540 700 540 1700 900 & sleep 0.8; adb exec-out screencap -p > $O/pull_mid.png; wait; sleep 0.3; adb exec-out screencap -p > $O/pull_after.png
+sleep 5; adb exec-out screencap -p > $O/pull_done.png
 for p in add-agent-from-login support-chat; do
   adb shell am start -a android.intent.action.VIEW -d "https://mothersbdsoft.com/$p" -n com.mothersbdsoft.app/.MainActivity
   sleep 6; adb shell input keyevent 111; sleep 1; adb exec-out screencap -p > $O/page_$p.png
