@@ -1,0 +1,9 @@
+12-19 06:39:04.685  6198  6198 I chromium: [INFO:CONSOLE(9055)] "Download the Vue Devtools extension for a better development experience:
+12-19 06:39:04.686  6198  6198 I chromium: [INFO:CONSOLE(9064)] "You are running Vue in development mode.
+12-19 06:39:31.824  6572  6586 E AndroidRuntime: FATAL EXCEPTION: UiAutomation
+12-19 06:39:40.514  6198  6198 I chromium: [INFO:CONSOLE(9055)] "Download the Vue Devtools extension for a better development experience:
+12-19 06:39:40.516  6198  6198 I chromium: [INFO:CONSOLE(9064)] "You are running Vue in development mode.
+12-19 06:39:48.184  6198  6198 I chromium: [INFO:CONSOLE(9055)] "Download the Vue Devtools extension for a better development experience:
+12-19 06:39:48.184  6198  6198 I chromium: [INFO:CONSOLE(9064)] "You are running Vue in development mode.
+12-19 06:40:00.883  6198  6198 I chromium: [INFO:CONSOLE(9055)] "Download the Vue Devtools extension for a better development experience:
+12-19 06:40:00.884  6198  6198 I chromium: [INFO:CONSOLE(9064)] "You are running Vue in development mode.
