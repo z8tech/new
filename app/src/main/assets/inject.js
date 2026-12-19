@@ -97,11 +97,24 @@
     if (!el || el.tagName !== 'INPUT') return false;
     if (noContactsHere(el)) return false;
     var t = (el.type || 'text').toLowerCase();
-    if (t === 'tel') return true;
-    if (t !== 'text' && t !== 'number' && t !== 'search') return false;
+    if (t !== 'tel' && t !== 'text' && t !== 'number' && t !== 'search') return false;
     var s = [el.name, el.id, el.placeholder, el.getAttribute('aria-label') || '',
              el.getAttribute('v-model') || ''].join(' ');
-    return PHONE_RE.test(s) && !NOT_PHONE_RE.test(s);
+    if (NOT_PHONE_RE.test(s)) return false;          // amount, PIN, OTP, search... never
+    if (PHONE_RE.test(s)) return true;               // labelled as mobile/phone
+    if (t === 'tel') {                               // unlabelled tel box: use its visible label
+      var lab = el.id && document.querySelector('label[for="' + el.id + '"]');
+      var txt = lab ? lab.textContent : '';
+      if (!txt) {
+        var p = el.parentNode;
+        for (var i = 0; i < 3 && p && !txt; i++, p = p.parentNode) {
+          var l = p.querySelector && p.querySelector('label');
+          if (l) txt = l.textContent;
+        }
+      }
+      return PHONE_RE.test(txt || '') && !NOT_PHONE_RE.test(txt || '');
+    }
+    return false;
   }
 
   function css() {
