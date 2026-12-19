@@ -83,8 +83,8 @@
   } catch (e) {}
 
   /* ---------- Contact picker ---------- */
-  var PHONE_RE = /(mobile|phone|msisdn|মোবাইল|ফোন)/i;
-  var NOT_PHONE_RE = /(amount|taka|tk|price|balance|টাকা|পরিমাণ|pin|pass|otp|code|search|nid|account|trx|transaction)/i;
+  var PHONE_RE = /(mobile\s*(number|no)|মোবাইল\s*(নম্বর|নাম্বার))/i;
+  var NOT_PHONE_RE = /(amount|taka|\btk\b|price|balance|টাকা|পরিমাণ|pin|pass|otp|code|search|nid|account|trx|transaction|user|\bid\b|আইডি)/i;
 
   function noContactsHere(el) {
     var path = location.pathname.replace(/\/+$/, '');
